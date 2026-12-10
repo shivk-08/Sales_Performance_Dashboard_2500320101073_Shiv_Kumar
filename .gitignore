@@ -7,3 +7,5 @@ __pycache__/
 data/raw/Sample - Superstore.csv
 data/processed/*.csv
 outputs/*.csv
+
+.vercel

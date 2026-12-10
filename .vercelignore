@@ -7,5 +7,6 @@ pages
 powerbi
 python
 outputs
+data/processed
 data/raw/Sample - Superstore.csv
 requirements-local.txt

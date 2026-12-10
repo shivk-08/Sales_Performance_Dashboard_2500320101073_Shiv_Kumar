@@ -10,7 +10,7 @@ async def app(scope, receive, send):
     if scope["type"] != "http":
         raise RuntimeError(f"Unsupported ASGI scope: {scope['type']}")
 
-    if scope["method"] != "GET":
+    if scope["method"] not in ("GET", "HEAD"):
         status = 405
         headers = [("Allow", "GET"), ("Content-Type", "text/plain; charset=utf-8")]
         body = b"Method not allowed"
@@ -27,6 +27,9 @@ async def app(scope, receive, send):
         status = 404
         headers = [("Content-Type", "text/plain; charset=utf-8")]
         body = b"Not found"
+
+    if scope["method"] == "HEAD":
+        body = b""
 
     await send({
         "type": "http.response.start",

@@ -133,6 +133,12 @@ class DashboardApiTests(unittest.TestCase):
 
         self.assertEqual(response[0]["status"], 404)
 
+    def test_vercel_asgi_entrypoint_supports_head(self):
+        response = self.asgi_request("/", method="HEAD")
+
+        self.assertEqual(response[0]["status"], 200)
+        self.assertEqual(response[1]["body"], b"")
+
 
 if __name__ == "__main__":
     unittest.main()
