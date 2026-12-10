@@ -116,37 +116,45 @@ def _query_values(query, key):
     return [value for value in parse_qs(query).get(key, []) if value]
 
 
+def response_for_query(query):
+    filtered = _query_values(query, "filter") == ["1"]
+    payload = build_payload(
+        regions=_query_values(query, "region") if filtered else None,
+        categories=_query_values(query, "category") if filtered else None,
+        years=_query_values(query, "year") if filtered else None,
+    )
+
+    if _query_values(query, "download") == ["csv"]:
+        from io import StringIO
+
+        output = StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=CSV_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(payload["csv_rows"])
+        body = output.getvalue().encode("utf-8")
+        content_type = "text/csv; charset=utf-8"
+        disposition = 'attachment; filename="sales_report.csv"'
+    else:
+        payload.pop("csv_rows")
+        body = json.dumps(payload, allow_nan=False).encode("utf-8")
+        content_type = "application/json; charset=utf-8"
+        disposition = None
+
+    headers = [
+        ("Content-Type", content_type),
+        ("Content-Length", str(len(body))),
+        ("Cache-Control", "public, max-age=60"),
+    ]
+    if disposition:
+        headers.append(("Content-Disposition", disposition))
+    return 200, headers, body
+
+
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        query = urlsplit(self.path).query
-        filtered = _query_values(query, "filter") == ["1"]
-        payload = build_payload(
-            regions=_query_values(query, "region") if filtered else None,
-            categories=_query_values(query, "category") if filtered else None,
-            years=_query_values(query, "year") if filtered else None,
-        )
-
-        if _query_values(query, "download") == ["csv"]:
-            from io import StringIO
-
-            output = StringIO(newline="")
-            writer = csv.DictWriter(output, fieldnames=CSV_FIELDS, extrasaction="ignore")
-            writer.writeheader()
-            writer.writerows(payload["csv_rows"])
-            body = output.getvalue().encode("utf-8")
-            content_type = "text/csv; charset=utf-8"
-            disposition = 'attachment; filename="sales_report.csv"'
-        else:
-            payload.pop("csv_rows")
-            body = json.dumps(payload, allow_nan=False).encode("utf-8")
-            content_type = "application/json; charset=utf-8"
-            disposition = None
-
-        self.send_response(200)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "public, max-age=60")
-        if disposition:
-            self.send_header("Content-Disposition", disposition)
+        status, headers, body = response_for_query(urlsplit(self.path).query)
+        self.send_response(status)
+        for name, value in headers:
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)

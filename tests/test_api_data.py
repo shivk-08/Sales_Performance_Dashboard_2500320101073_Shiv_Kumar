@@ -1,3 +1,4 @@
+import asyncio
 import json
 import threading
 import unittest
@@ -8,6 +9,7 @@ from urllib.request import urlopen
 
 from api import data as dashboard_data
 from api.data import build_payload, handler, load_rows
+from app import app as vercel_app
 
 
 class DashboardApiTests(unittest.TestCase):
@@ -32,6 +34,24 @@ class DashboardApiTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join()
+
+    def asgi_request(self, path, query=b"", method="GET"):
+        messages = []
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        async def send(message):
+            messages.append(message)
+
+        asyncio.run(vercel_app({
+            "type": "http",
+            "method": method,
+            "path": path,
+            "query_string": query,
+            "headers": [],
+        }, receive, send))
+        return messages
 
     def test_default_payload_contains_all_rows_and_unique_orders(self):
         source_rows, source = load_rows()
@@ -98,6 +118,20 @@ class DashboardApiTests(unittest.TestCase):
         self.assertIn("text/csv", headers["Content-Type"])
         self.assertEqual(downloaded[0], "order_id,order_date,region,category,product_name,sales,profit")
         self.assertGreater(len(downloaded), 1)
+
+    def test_vercel_asgi_entrypoint_serves_dashboard_and_data(self):
+        page = self.asgi_request("/")
+        api = self.asgi_request("/api/data")
+
+        self.assertEqual(page[0]["status"], 200)
+        self.assertIn(b"Sales Performance Dashboard", page[1]["body"])
+        self.assertEqual(api[0]["status"], 200)
+        self.assertEqual(json.loads(api[1]["body"])["source"], "synthetic-demo")
+
+    def test_vercel_asgi_entrypoint_returns_not_found_for_unknown_path(self):
+        response = self.asgi_request("/missing")
+
+        self.assertEqual(response[0]["status"], 404)
 
 
 if __name__ == "__main__":

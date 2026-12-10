@@ -24,7 +24,7 @@ The script reads the Kaggle file when present; otherwise it uses `data/raw/demo_
 
 ## Vercel deployment
 
-The Vercel deployment is a lightweight static dashboard with a Python serverless data endpoint; the existing Streamlit app remains available for local use. From the Vercel dashboard, import this Git repository and deploy from the repository root. Vercel serves `index.html` and the `api/data.py` endpoint using its Python runtime. No environment variables or build command are required.
+The Vercel deployment is a lightweight dashboard served by the ASGI entry point in `app.py`; the existing Streamlit app remains available for local use. From the Vercel dashboard, import this Git repository and deploy from the repository root. The root route serves `index.html`, and `/api/data` returns the dashboard data. No environment variables or build command are required.
 
 The repository includes a small **synthetic demo dataset** for safe, out-of-the-box deployment. The full cleaned dataset and original Kaggle CSV are intentionally gitignored, so they are not uploaded to Vercel by default. To deploy real data, intentionally add `data/processed/superstore_clean.csv` to Git and redeploy; the endpoint automatically prefers it over the demo file. Do not publish datasets you do not have permission to share.
 
