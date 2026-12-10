@@ -16,10 +16,19 @@ The project targets the classic **Kaggle Sample Superstore** dataset (`Sample - 
 ```powershell
 py -m venv .venv
 .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements-local.txt
 python python/data_cleaning.py
+streamlit run streamlit_app.py
 ```
 The script reads the Kaggle file when present; otherwise it uses `data/raw/demo_superstore.csv`. Cleaned output is written to `data/processed/superstore_clean.csv`, rejected records to `data/processed/rejected_rows.csv`, and quality metrics to `outputs/data_quality_report.csv`.
+
+## Vercel deployment
+
+The Vercel deployment is a lightweight static dashboard with a Python serverless data endpoint; the existing Streamlit app remains available for local use. From the Vercel dashboard, import this Git repository and deploy from the repository root. Vercel serves `index.html` and the `api/data.py` endpoint using its Python runtime. No environment variables or build command are required.
+
+The repository includes a small **synthetic demo dataset** for safe, out-of-the-box deployment. The full cleaned dataset and original Kaggle CSV are intentionally gitignored, so they are not uploaded to Vercel by default. To deploy real data, intentionally add `data/processed/superstore_clean.csv` to Git and redeploy; the endpoint automatically prefers it over the demo file. Do not publish datasets you do not have permission to share.
+
+The web dashboard supports region, category, and year filters, sales/profit/order KPIs, monthly and group breakdowns, a 100-row preview, and CSV export of all filtered rows. The synthetic-data badge makes the demo dataset explicit.
 
 ## Oracle setup
 1. Create/connect to an Oracle schema in SQL Developer.

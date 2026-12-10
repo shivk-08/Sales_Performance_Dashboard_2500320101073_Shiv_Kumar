@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+documentation
+oracle_sql
+pages
+powerbi
+python
+outputs
+data/raw/Sample - Superstore.csv
+requirements-local.txt
