@@ -1,0 +1,34 @@
+Total Sales = SUM(VW_POWERBI_SALES[SALES])
+
+Total Profit = SUM(VW_POWERBI_SALES[PROFIT])
+
+Total Orders = DISTINCTCOUNT(VW_POWERBI_SALES[ORDER_ID])
+
+Total Customers = DISTINCTCOUNT(VW_POWERBI_SALES[CUSTOMER_ID])
+
+Units Sold = SUM(VW_POWERBI_SALES[QUANTITY])
+
+Average Order Value = DIVIDE([Total Sales], [Total Orders], 0)
+
+Profit Margin % = DIVIDE([Total Profit], [Total Sales], 0)
+
+Average Discount = AVERAGE(VW_POWERBI_SALES[DISCOUNT])
+
+Sales Previous Month =
+CALCULATE([Total Sales], DATEADD('Date'[Date], -1, MONTH))
+
+Sales MoM % =
+DIVIDE([Total Sales] - [Sales Previous Month], [Sales Previous Month], 0)
+
+Sales Previous Year =
+CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+
+Sales YoY % =
+DIVIDE([Total Sales] - [Sales Previous Year], [Sales Previous Year], 0)
+
+Product Sales Rank =
+RANKX(ALLSELECTED(VW_POWERBI_SALES[PRODUCT_NAME]), [Total Sales], , DESC, DENSE)
+
+Top 10 Product Sales =
+IF([Product Sales Rank] <= 10, [Total Sales], BLANK())
+

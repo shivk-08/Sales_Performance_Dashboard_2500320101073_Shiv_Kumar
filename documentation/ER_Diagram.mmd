@@ -1,0 +1,43 @@
+erDiagram
+    DIM_DATE ||--o{ FACT_SALES : order_date
+    DIM_DATE ||--o{ FACT_SALES : ship_date
+    DIM_CUSTOMER ||--o{ FACT_SALES : customer
+    DIM_PRODUCT ||--o{ FACT_SALES : product
+    DIM_REGION ||--o{ FACT_SALES : geography
+    DIM_DATE {
+        NUMBER DATE_KEY PK
+        DATE FULL_DATE
+        NUMBER YEAR_NUM
+        NUMBER MONTH_NUM
+    }
+    DIM_CUSTOMER {
+        NUMBER CUSTOMER_KEY PK
+        VARCHAR CUSTOMER_ID UK
+        VARCHAR CUSTOMER_NAME
+        VARCHAR SEGMENT
+    }
+    DIM_PRODUCT {
+        NUMBER PRODUCT_KEY PK
+        VARCHAR PRODUCT_ID UK
+        VARCHAR PRODUCT_NAME
+        VARCHAR CATEGORY
+        VARCHAR SUB_CATEGORY
+    }
+    DIM_REGION {
+        NUMBER REGION_KEY PK
+        VARCHAR REGION_NAME
+        VARCHAR COUNTRY
+        VARCHAR STATE_NAME
+        VARCHAR CITY
+    }
+    FACT_SALES {
+        NUMBER SALES_KEY PK
+        VARCHAR ORDER_ID
+        NUMBER ORDER_DATE_KEY FK
+        NUMBER CUSTOMER_KEY FK
+        NUMBER PRODUCT_KEY FK
+        NUMBER REGION_KEY FK
+        NUMBER SALES
+        NUMBER QUANTITY
+        NUMBER PROFIT
+    }

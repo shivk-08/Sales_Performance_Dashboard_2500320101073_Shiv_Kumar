@@ -1,0 +1,12 @@
+Date =
+ADDCOLUMNS(
+    CALENDAR(
+        MIN(VW_POWERBI_SALES[ORDER_DATE]),
+        MAX(VW_POWERBI_SALES[ORDER_DATE])
+    ),
+    "Year", YEAR([Date]),
+    "Month Number", MONTH([Date]),
+    "Month", FORMAT([Date], "MMM"),
+    "Year Month", FORMAT([Date], "YYYY-MM"),
+    "Quarter", "Q" & FORMAT([Date], "Q")
+)

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+*.log
+*.pbix
+data/raw/Sample - Superstore.csv
+data/processed/*.csv
+outputs/*.csv

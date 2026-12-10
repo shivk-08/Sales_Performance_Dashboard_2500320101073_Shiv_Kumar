@@ -1,0 +1,1 @@
+Full dataset: download Sample - Superstore.csv from https://www.kaggle.com/datasets/vivek468/superstore-dataset-final and place it in this folder. The included demo_superstore.csv is synthetic and only intended to smoke-test the pipeline.

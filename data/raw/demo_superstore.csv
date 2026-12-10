@@ -1,0 +1,13 @@
+Row ID,Order ID,Order Date,Ship Date,Ship Mode,Customer ID,Customer Name,Segment,Country,City,State,Postal Code,Region,Product ID,Category,Sub-Category,Product Name,Sales,Quantity,Discount,Profit
+1,CA-2024-0001,2024-01-03,2024-01-05,Second Class,CU-001,Ava Patel,Consumer,United States,New York,New York,10001,East,P-001,Technology,Phones,Smartphone A,799.99,1,0.05,120.0
+2,CA-2024-0001,2024-01-03,2024-01-05,Second Class,CU-001,Ava Patel,Consumer,United States,New York,New York,10001,East,P-002,Office Supplies,Paper,Premium Paper,24.5,2,0.0,8.0
+3,CA-2024-0002,2024-01-18,2024-01-22,Standard Class,CU-002,Noah Kim,Corporate,United States,Los Angeles,California,90001,West,P-003,Furniture,Chairs,Ergonomic Chair,249.0,1,0.1,35.0
+4,CA-2024-0003,2024-02-02,2024-02-04,First Class,CU-003,Mia Shah,Home Office,United States,Chicago,Illinois,60601,Central,P-004,Technology,Accessories,Wireless Mouse,39.99,3,0.0,15.0
+5,CA-2024-0004,2024-02-15,2024-02-19,Standard Class,CU-004,Liam Jones,Consumer,United States,Houston,Texas,77001,South,P-005,Furniture,Tables,Office Table,180.0,1,0.2,-12.0
+6,CA-2024-0005,2024-03-08,2024-03-10,Second Class,CU-002,Noah Kim,Corporate,United States,Los Angeles,California,90001,West,P-001,Technology,Phones,Smartphone A,799.99,1,0.0,160.0
+7,CA-2024-0006,2024-03-21,2024-03-24,Standard Class,CU-005,Emma Roy,Consumer,United States,Boston,Massachusetts,2108,East,P-006,Office Supplies,Binders,Binder Set,18.75,5,0.05,6.25
+8,CA-2024-0007,2024-04-11,2024-04-12,First Class,CU-006,Oliver Chen,Corporate,United States,Dallas,Texas,75201,South,P-007,Technology,Accessories,USB-C Hub,59.0,2,0.0,20.0
+9,CA-2024-0008,2024-04-25,2024-04-29,Standard Class,CU-007,Sophia Ali,Home Office,United States,Seattle,Washington,98101,West,P-008,Furniture,Furnishings,Desk Lamp,45.0,2,0.1,5.0
+10,CA-2024-0009,2024-05-09,2024-05-11,Second Class,CU-008,Ethan Das,Consumer,United States,Atlanta,Georgia,30301,South,P-009,Office Supplies,Storage,Storage Box,32.0,4,0.0,9.0
+11,CA-2024-0010,2024-05-22,2024-05-25,Standard Class,CU-009,Isla Khan,Corporate,United States,Denver,Colorado,80201,West,P-010,Technology,Machines,Label Printer,129.0,1,0.15,18.0
+12,CA-2024-0011,2024-06-04,2024-06-07,Second Class,CU-010,Lucas Singh,Consumer,United States,Miami,Florida,33101,South,P-011,Office Supplies,Art,Marker Pack,12.0,3,0.0,4.5

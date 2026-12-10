@@ -1,0 +1,18 @@
+-- CSV clean file totals are reported by Python in outputs/data_quality_report.csv.
+-- Oracle staging and fact totals should match the clean CSV after the same exclusions.
+SELECT 'STAGING' DATA_LAYER, COUNT(*) ROW_COUNT, SUM(SALES) TOTAL_SALES
+FROM STG_SUPERSTORE
+UNION ALL
+SELECT 'FACT_VIEW', COUNT(*) ROW_COUNT, SUM(SALES) TOTAL_SALES
+FROM VW_POWERBI_SALES;
+
+-- Compare staging vs fact view in one result; investigate if variance exceeds 0.1%.
+SELECT
+  (SELECT COUNT(*) FROM STG_SUPERSTORE) STG_ROWS,
+  (SELECT COUNT(*) FROM VW_POWERBI_SALES) BI_ROWS,
+  (SELECT SUM(SALES) FROM STG_SUPERSTORE) STG_SALES,
+  (SELECT SUM(SALES) FROM VW_POWERBI_SALES) BI_SALES,
+  ROUND(100*ABS((SELECT SUM(SALES) FROM STG_SUPERSTORE) -
+                    (SELECT SUM(SALES) FROM VW_POWERBI_SALES)) /
+        NULLIF(ABS((SELECT SUM(SALES) FROM STG_SUPERSTORE)),0),6) VARIANCE_PCT
+FROM DUAL;
