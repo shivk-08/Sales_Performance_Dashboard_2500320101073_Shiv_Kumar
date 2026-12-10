@@ -64,6 +64,25 @@ class DashboardApiTests(unittest.TestCase):
             len({row["order_id"] for row in source_rows}),
         )
 
+    def test_synthetic_demo_spans_six_years(self):
+        source_rows, source = load_rows()
+        years = sorted({row["order_date"][:4] for row in source_rows})
+
+        self.assertEqual(source, "synthetic-demo")
+        self.assertEqual(years, ["2020", "2021", "2022", "2023", "2024", "2025"])
+        self.assertEqual(len(source_rows), 72)
+
+    def test_payload_includes_yearly_and_profit_breakdowns(self):
+        payload = build_payload()
+
+        self.assertEqual(len(payload["yearly"]), 6)
+        self.assertTrue(all("profit" in row for row in payload["monthly"]))
+        self.assertTrue(all("profit" in row for row in payload["regional"]))
+        self.assertAlmostEqual(
+            sum(row["sales"] for row in payload["yearly"]),
+            payload["summary"]["sales"],
+        )
+
     def test_filters_match_all_selected_dimensions(self):
         source_rows, _ = load_rows()
         selected = source_rows[0]

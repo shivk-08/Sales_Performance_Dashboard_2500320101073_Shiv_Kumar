@@ -58,22 +58,17 @@
     .tagline { margin: 7px 0 38px; color: var(--muted); font-size: 12px; letter-spacing: .035em; }
     .filters { padding-top: 18px; border-top: 1px solid var(--line); }
     .filter { margin: 20px 0 24px; }
-    .filter label { display: block; margin-bottom: 9px; color: #475569; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
-    select {
-      width: 100%;
-      min-height: 96px;
-      padding: 7px;
-      color: var(--text);
-      background: #ffffff;
-      border: 1px solid #d5e0ed;
-      border-radius: 10px;
-      accent-color: var(--cyan);
-      outline: none;
-    }
-    select:focus-visible { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(15, 159, 154, .12); }
-    select option { padding: 5px; background: #ffffff; color: var(--text); }
-    select option:checked { background: #d9f4f1 linear-gradient(0deg, #d9f4f1 0%, #d9f4f1 100%); color: #145b62; }
-    .filter-help { margin: 7px 2px 0; color: #718096; font-size: 10px; }
+    .filter-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .filter-heading > span { color: #475569; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .filter-actions { display: flex; gap: 3px; }
+    .filter-action { padding: 3px 5px; color: #64748b; background: transparent; border: 0; border-radius: 5px; cursor: pointer; font-size: 9px; font-weight: 700; }
+    .filter-action:hover { color: #087f82; background: rgba(15, 159, 154, .08); }
+    .filter-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .filter-option { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 31px; padding: 6px 7px; color: #475569; background: #ffffff; border: 1px solid #dfe7f1; border-radius: 8px; cursor: pointer; font-size: 10px; transition: background .15s ease, border-color .15s ease; }
+    .filter-option:hover { background: #f2fbfa; border-color: rgba(15, 159, 154, .3); }
+    .filter-option:focus-within { outline: 2px solid rgba(15, 159, 154, .25); outline-offset: 1px; }
+    .filter-option input { width: 13px; height: 13px; flex: 0 0 auto; margin: 0; accent-color: var(--cyan); }
+    .filter-option span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     main { position: relative; width: min(1540px, 100%); margin: 0 auto; padding: 38px clamp(20px, 3.2vw, 52px) 52px; }
     header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 25px; }
     h1 { margin: 0; color: var(--ink); font-size: clamp(26px, 3vw, 36px); letter-spacing: -.035em; line-height: 1.15; }
@@ -107,6 +102,7 @@
     .bar-name { overflow: hidden; color: #475569; text-overflow: ellipsis; white-space: nowrap; }
     .bar-track { height: 7px; overflow: hidden; border-radius: 99px; background: #e7eef6; }
     .bar-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--blue), #38b8b2); box-shadow: 0 0 10px rgba(15, 159, 154, .18); }
+    .bar-fill.negative { background: linear-gradient(90deg, #f97373, #e34f70); box-shadow: 0 0 8px rgba(227, 79, 112, .16); }
     .bar-value { color: #334155; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }
     .table-panel { margin-top: 15px; }
     .table-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; }
@@ -137,7 +133,6 @@
       .tagline { margin-bottom: 20px; }
       .filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
       .filter { margin: 0; }
-      select { min-height: 82px; }
       .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
@@ -157,9 +152,18 @@
       <h2 class="brand">📊 SUPERSTORE</h2>
       <p class="tagline">Sales Intelligence Platform</p>
       <div class="filters">
-        <div class="filter"><label for="regions">Region</label><select id="regions" multiple aria-label="Filter by region"></select><p class="filter-help">Use Ctrl/Cmd to select multiple.</p></div>
-        <div class="filter"><label for="categories">Category</label><select id="categories" multiple aria-label="Filter by category"></select><p class="filter-help">Use Ctrl/Cmd to select multiple.</p></div>
-        <div class="filter"><label for="years">Order year</label><select id="years" multiple aria-label="Filter by order year"></select><p class="filter-help">Use Ctrl/Cmd to select multiple.</p></div>
+        <div class="filter">
+          <div class="filter-heading"><span>Region</span><div class="filter-actions"><button class="filter-action" type="button" data-select-all="region">All</button><button class="filter-action" type="button" data-select-none="region">Clear</button></div></div>
+          <div class="filter-options" id="regions" role="group" aria-label="Filter by region"></div>
+        </div>
+        <div class="filter">
+          <div class="filter-heading"><span>Category</span><div class="filter-actions"><button class="filter-action" type="button" data-select-all="category">All</button><button class="filter-action" type="button" data-select-none="category">Clear</button></div></div>
+          <div class="filter-options" id="categories" role="group" aria-label="Filter by category"></div>
+        </div>
+        <div class="filter">
+          <div class="filter-heading"><span>Order year</span><div class="filter-actions"><button class="filter-action" type="button" data-select-all="year">All</button><button class="filter-action" type="button" data-select-none="year">Clear</button></div></div>
+          <div class="filter-options" id="years" role="group" aria-label="Filter by order year"></div>
+        </div>
       </div>
     </aside>
     <main id="dashboard">
@@ -180,8 +184,11 @@
       </section>
       <section class="charts">
         <article class="panel wide"><h2>Monthly Sales Trend</h2><div class="chart" id="monthly"></div></article>
+        <article class="panel"><h2>Monthly Profit Trend</h2><div class="chart" id="monthly-profit"></div></article>
+        <article class="panel"><h2>Year-over-Year Sales</h2><div class="chart bar-list" id="yearly-sales"></div></article>
         <article class="panel"><h2>Sales by Region</h2><div class="chart bar-list" id="regional"></div></article>
         <article class="panel"><h2>Sales by Category</h2><div class="chart bar-list" id="categories-chart"></div></article>
+        <article class="panel"><h2>Profit by Region</h2><div class="chart bar-list" id="regional-profit"></div></article>
         <article class="panel wide"><h2>Top 10 Products</h2><div class="chart bar-list" id="products"></div></article>
       </section>
       <section class="panel table-panel">
@@ -201,27 +208,35 @@
     const message = document.getElementById("message");
     let initialized = false;
 
-    function setOptions(select, values) {
-      select.replaceChildren(...values.map((value) => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value;
-        option.selected = true;
-        return option;
+    function setOptions(container, filterName, values) {
+      container.replaceChildren(...values.map((value) => {
+        const label = document.createElement("label");
+        label.className = "filter-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = filterName;
+        checkbox.value = value;
+        checkbox.checked = true;
+        const text = document.createElement("span");
+        text.textContent = value;
+        label.append(checkbox, text);
+        return label;
       }));
     }
 
     function queryString(download) {
       const params = new URLSearchParams();
-      for (const [key, select] of Object.entries(controls)) {
-        for (const option of select.selectedOptions) params.append(key, option.value);
+      for (const [key, container] of Object.entries(controls)) {
+        for (const checkbox of container.querySelectorAll("input:checked")) {
+          params.append(key, checkbox.value);
+        }
       }
       if (initialized) params.set("filter", "1");
       if (download) params.set("download", "csv");
       return params.toString();
     }
 
-    function renderBars(container, rows) {
+    function renderBars(container, rows, valueKey = "sales") {
       container.replaceChildren();
       if (!rows.length) {
         container.textContent = "No data for these filters.";
@@ -229,7 +244,7 @@
         return;
       }
       container.classList.remove("empty");
-      const max = Math.max(...rows.map((row) => row.sales), 1);
+      const max = Math.max(...rows.map((row) => Math.abs(row[valueKey])), 1);
       for (const row of rows) {
         const item = document.createElement("div");
         item.className = "bar-row";
@@ -241,18 +256,20 @@
         track.className = "bar-track";
         const fill = document.createElement("span");
         fill.className = "bar-fill";
-        fill.style.width = `${Math.max(0, row.sales / max * 100)}%`;
+        const value = row[valueKey];
+        fill.style.width = `${Math.abs(value) / max * 100}%`;
+        if (value < 0) fill.classList.add("negative");
         track.append(fill);
-        const value = document.createElement("span");
-        value.className = "bar-value";
-        value.textContent = money.format(row.sales);
-        item.append(name, track, value);
+        const amount = document.createElement("span");
+        amount.className = "bar-value";
+        amount.textContent = money.format(value);
+        item.append(name, track, amount);
         container.append(item);
       }
     }
 
-    function renderMonthly(rows) {
-      const container = document.getElementById("monthly");
+    function renderLine(containerId, rows, valueKey, color, description) {
+      const container = document.getElementById(containerId);
       container.replaceChildren();
       if (!rows.length) {
         container.textContent = "No data for these filters.";
@@ -261,16 +278,19 @@
       }
       container.classList.remove("empty");
       const width = 900, height = 220, pad = { top: 16, right: 12, bottom: 38, left: 58 };
-      const max = Math.max(...rows.map((row) => row.sales), 1);
+      const values = rows.map((row) => row[valueKey]);
+      const min = Math.min(0, ...values), max = Math.max(1, ...values);
+      const range = max - min || 1;
       const innerWidth = width - pad.left - pad.right, innerHeight = height - pad.top - pad.bottom;
       const points = rows.map((row, i) => {
         const x = pad.left + (rows.length === 1 ? innerWidth / 2 : i * innerWidth / (rows.length - 1));
-        return { x, y: pad.top + innerHeight - row.sales / max * innerHeight, month: row.month, sales: row.sales };
+        const y = pad.top + innerHeight - (row[valueKey] - min) / range * innerHeight;
+        return { x, y, label: row.month, value: row[valueKey] };
       });
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
       svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", "Monthly sales trend line chart");
+      svg.setAttribute("aria-label", description);
       for (let i = 0; i <= 3; i++) {
         const y = pad.top + i * innerHeight / 3;
         const line = document.createElementNS(svg.namespaceURI, "line");
@@ -279,16 +299,22 @@
         line.setAttribute("stroke", "#dce5ef");
         svg.append(line);
       }
+      const area = document.createElementNS(svg.namespaceURI, "path");
+      const baseline = pad.top + innerHeight;
+      area.setAttribute("d", `${points.map((point, i) => `${i ? "L" : "M"} ${point.x} ${point.y}`).join(" ")} L ${points[points.length - 1].x} ${baseline} L ${points[0].x} ${baseline} Z`);
+      area.setAttribute("fill", color);
+      area.setAttribute("opacity", ".08");
+      svg.append(area);
       const path = document.createElementNS(svg.namespaceURI, "path");
       path.setAttribute("d", points.map((point, i) => `${i ? "L" : "M"} ${point.x} ${point.y}`).join(" "));
-      path.setAttribute("fill", "none"); path.setAttribute("stroke", "#0f9f9a"); path.setAttribute("stroke-width", "3");
+      path.setAttribute("fill", "none"); path.setAttribute("stroke", color); path.setAttribute("stroke-width", "3");
       svg.append(path);
       for (const point of points) {
         const circle = document.createElementNS(svg.namespaceURI, "circle");
         circle.setAttribute("cx", point.x); circle.setAttribute("cy", point.y); circle.setAttribute("r", "4");
-        circle.setAttribute("fill", "#0f9f9a");
+        circle.setAttribute("fill", color);
         const title = document.createElementNS(svg.namespaceURI, "title");
-        title.textContent = `${point.month}: ${money.format(point.sales)}`;
+        title.textContent = `${point.label}: ${money.format(point.value)}`;
         circle.append(title); svg.append(circle);
       }
       const labelStep = Math.max(1, Math.ceil(points.length / 12));
@@ -296,7 +322,7 @@
         const text = document.createElementNS(svg.namespaceURI, "text");
         text.setAttribute("x", points[i].x); text.setAttribute("y", height - 12);
         text.setAttribute("text-anchor", "middle"); text.setAttribute("fill", "#64748b");
-        text.setAttribute("font-size", "11"); text.textContent = points[i].month;
+        text.setAttribute("font-size", "11"); text.textContent = points[i].label;
         svg.append(text);
       }
       container.append(svg);
@@ -330,23 +356,29 @@
         const response = await fetch(`/api/data?${queryString(false)}`);
         if (!response.ok) throw new Error(`Dashboard request failed (${response.status}).`);
         const data = await response.json();
-        if (!controls.region.options.length) {
-          setOptions(controls.region, data.options.regions);
-          setOptions(controls.category, data.options.categories);
-          setOptions(controls.year, data.options.years);
+        if (!controls.region.children.length) {
+          setOptions(controls.region, "region", data.options.regions);
+          setOptions(controls.category, "category", data.options.categories);
+          setOptions(controls.year, "year", data.options.years);
           initialized = true;
         }
         const source = document.getElementById("source");
         const demo = data.source === "synthetic-demo";
-        source.textContent = demo ? "Synthetic demo data" : "Cleaned dataset";
+        source.textContent = demo ? "Synthetic demo · 2020–2025" : "Cleaned dataset";
         source.classList.toggle("real", !demo);
         document.getElementById("sales").textContent = money.format(data.summary.sales);
         document.getElementById("profit").textContent = money.format(data.summary.profit);
         document.getElementById("orders").textContent = number.format(data.summary.orders);
         document.getElementById("average").textContent = money.format(data.summary.average_sale);
-        renderMonthly(data.monthly);
+        renderLine("monthly", data.monthly, "sales", "#2563eb", "Monthly sales trend");
+        renderLine("monthly-profit", data.monthly, "profit", "#0f9f9a", "Monthly profit trend");
+        renderBars(document.getElementById("yearly-sales"), data.yearly.map((row) => ({
+          name: row.year,
+          sales: row.sales
+        })));
         renderBars(document.getElementById("regional"), data.regional);
         renderBars(document.getElementById("categories-chart"), data.categories);
+        renderBars(document.getElementById("regional-profit"), data.regional, "profit");
         renderBars(document.getElementById("products"), data.products);
         renderTable(data.rows, data.summary.records);
         if (!data.summary.records) {
@@ -361,7 +393,23 @@
       }
     }
 
-    for (const select of Object.values(controls)) select.addEventListener("change", refresh);
+    for (const container of Object.values(controls)) container.addEventListener("change", refresh);
+    document.querySelectorAll("[data-select-all]").forEach((button) => {
+      button.addEventListener("click", () => {
+        controls[button.dataset.selectAll].querySelectorAll('input[type="checkbox"]').forEach((input) => {
+          input.checked = true;
+        });
+        refresh();
+      });
+    });
+    document.querySelectorAll("[data-select-none]").forEach((button) => {
+      button.addEventListener("click", () => {
+        controls[button.dataset.selectNone].querySelectorAll('input[type="checkbox"]').forEach((input) => {
+          input.checked = false;
+        });
+        refresh();
+      });
+    });
     document.getElementById("download").addEventListener("click", () => {
       window.location.href = `/api/data?${queryString(true)}`;
     });

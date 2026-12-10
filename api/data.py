@@ -13,6 +13,7 @@ DATA_PATHS = (
     (ROOT / "data" / "raw" / "demo_superstore.csv", "synthetic-demo"),
 )
 DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y")
+DEMO_YEARS = range(2020, 2026)
 CSV_FIELDS = ("order_id", "order_date", "region", "category", "product_name", "sales", "profit")
 
 
@@ -30,6 +31,25 @@ def _parse_date(value):
         except ValueError:
             continue
     raise ValueError(f"Unsupported order date: {value!r}")
+
+
+def _expand_demo_rows(seed_rows):
+    rows = []
+    for year in DEMO_YEARS:
+        annual_adjustment = 1 + (year - 2024) * 0.035
+        for index, seed in enumerate(seed_rows):
+            row = seed.copy()
+            row["order_id"] = seed["order_id"].replace("2024", str(year), 1)
+            row["order_date"] = f"{year}{seed['order_date'][4:]}"
+            if year == 2024:
+                adjustment = 1
+            else:
+                variation = ((index * 3 + year) % 5 - 2) * 0.012
+                adjustment = annual_adjustment * (1 + variation)
+            row["sales"] = round(seed["sales"] * adjustment, 2)
+            row["profit"] = round(seed["profit"] * adjustment, 2)
+            rows.append(row)
+    return rows
 
 
 @lru_cache(maxsize=1)
@@ -53,6 +73,8 @@ def load_rows():
                 rows.append(row)
         if not rows:
             raise ValueError(f"Dataset is empty: {path}")
+        if source == "synthetic-demo":
+            rows = _expand_demo_rows(rows)
         return rows, source
 
     raise FileNotFoundError("No dashboard dataset found in the deployment package.")
@@ -74,14 +96,24 @@ def build_payload(regions=None, categories=None, years=None):
         and row["order_date"][:4] in selected_years
     ]
 
-    monthly = defaultdict(float)
-    regional = defaultdict(float)
-    category_sales = defaultdict(float)
+    monthly = defaultdict(lambda: {"sales": 0.0, "profit": 0.0})
+    yearly = defaultdict(lambda: {"sales": 0.0, "profit": 0.0})
+    yearly_orders = defaultdict(set)
+    regional = defaultdict(lambda: {"sales": 0.0, "profit": 0.0})
+    category_totals = defaultdict(lambda: {"sales": 0.0, "profit": 0.0})
     product_sales = defaultdict(float)
     for row in rows:
-        monthly[row["order_date"][:7]] += row["sales"]
-        regional[row["region"]] += row["sales"]
-        category_sales[row["category"]] += row["sales"]
+        month = row["order_date"][:7]
+        year = month[:4]
+        monthly[month]["sales"] += row["sales"]
+        monthly[month]["profit"] += row["profit"]
+        yearly[year]["sales"] += row["sales"]
+        yearly[year]["profit"] += row["profit"]
+        yearly_orders[year].add(row["order_id"])
+        regional[row["region"]]["sales"] += row["sales"]
+        regional[row["region"]]["profit"] += row["profit"]
+        category_totals[row["category"]]["sales"] += row["sales"]
+        category_totals[row["category"]]["profit"] += row["profit"]
         product_sales[row["product_name"]] += row["sales"]
 
     sales = sum(row["sales"] for row in rows)
@@ -100,9 +132,22 @@ def build_payload(regions=None, categories=None, years=None):
             "average_sale": sales / len(rows) if rows else 0,
             "records": len(rows),
         },
-        "monthly": [{"month": key, "sales": monthly[key]} for key in sorted(monthly)],
-        "regional": [{"name": key, "sales": regional[key]} for key in sorted(regional)],
-        "categories": [{"name": key, "sales": category_sales[key]} for key in sorted(category_sales)],
+        "monthly": [
+            {"month": key, **monthly[key]}
+            for key in sorted(monthly)
+        ],
+        "yearly": [
+            {"year": key, **yearly[key], "orders": len(yearly_orders[key])}
+            for key in sorted(yearly)
+        ],
+        "regional": [
+            {"name": key, **regional[key]}
+            for key in sorted(regional)
+        ],
+        "categories": [
+            {"name": key, **category_totals[key]}
+            for key in sorted(category_totals)
+        ],
         "products": [
             {"name": name, "sales": amount}
             for name, amount in sorted(product_sales.items(), key=lambda item: item[1], reverse=True)[:10]
