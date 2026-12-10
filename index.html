@@ -24,6 +24,34 @@
       --blue: #2563eb;
       --violet: #7c3aed;
     }
+    body[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111827;
+      --surface: #1f2937;
+      --surface-raised: #273449;
+      --text: #e5edf7;
+      --ink: #dbeafe;
+      --muted: #9aa9bd;
+      --line: #334155;
+      background:
+        radial-gradient(ellipse at 68% -20%, rgba(37, 99, 235, .16), transparent 42%),
+        radial-gradient(ellipse at 100% 54%, rgba(124, 58, 237, .10), transparent 35%),
+        var(--bg);
+    }
+    body[data-theme="midnight"] {
+      color-scheme: dark;
+      --bg: #090e1a;
+      --surface: #10182a;
+      --surface-raised: #151f36;
+      --text: #dce8f5;
+      --ink: #c4d8ff;
+      --muted: #8999b3;
+      --line: #263551;
+      background:
+        radial-gradient(ellipse at 68% -20%, rgba(14, 165, 233, .14), transparent 42%),
+        radial-gradient(ellipse at 100% 54%, rgba(139, 92, 246, .12), transparent 35%),
+        var(--bg);
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -56,6 +84,14 @@
     }
     .brand { margin: 0; color: var(--ink); font-size: 18px; letter-spacing: .1em; }
     .tagline { margin: 7px 0 38px; color: var(--muted); font-size: 12px; letter-spacing: .035em; }
+    .theme-control { margin: 0 0 20px; }
+    .theme-control label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    .theme-select { width: 100%; min-height: 38px; padding: 8px 34px 8px 10px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+    .nav { display: grid; gap: 6px; margin: 0 0 24px; }
+    .nav-button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 38px; padding: 8px 10px; color: #64748b; background: transparent; border: 1px solid transparent; border-radius: 9px; cursor: pointer; font-size: 12px; font-weight: 700; text-align: left; }
+    .nav-button:hover { color: #173b70; background: #f3f7fc; }
+    .nav-button.active { color: #087f82; background: rgba(15, 159, 154, .09); border-color: rgba(15, 159, 154, .16); }
+    .nav-icon { width: 20px; text-align: center; }
     .filters { padding-top: 18px; border-top: 1px solid var(--line); }
     .filter { margin: 20px 0 24px; }
     .filter-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
@@ -90,6 +126,9 @@
     .card-icon { display: grid; width: 28px; height: 28px; place-items: center; color: #087f82; background: rgba(15, 159, 154, .08); border: 1px solid rgba(15, 159, 154, .16); border-radius: 8px; font-size: 16px; }
     .card-value { position: relative; z-index: 1; margin-top: 15px; color: var(--ink); font-size: clamp(22px, 2.4vw, 29px); font-weight: 740; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
     .charts { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 15px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-title { margin: 4px 0 18px; color: #173b70; font-size: 18px; }
     .panel { min-width: 0; padding: 20px; transition: border-color .2s ease, background .2s ease; }
     .panel:hover { border-color: rgba(145, 177, 214, .25); }
     .panel h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; color: #173b70; font-size: 14px; font-weight: 650; letter-spacing: .01em; }
@@ -97,6 +136,12 @@
     .wide { grid-column: 1 / -1; }
     .chart { min-height: 220px; }
     .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .chart-layout { display: grid; grid-template-columns: minmax(180px, .9fr) minmax(180px, 1fr); align-items: center; gap: 18px; }
+    .donut-svg { max-height: 220px; }
+    .chart-legend { display: grid; gap: 9px; }
+    .legend-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 8px; color: #475569; font-size: 11px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .legend-value { color: #173b70; font-variant-numeric: tabular-nums; text-align: right; }
     .bar-list { display: grid; gap: 14px; }
     .bar-row { display: grid; grid-template-columns: minmax(78px, .7fr) minmax(70px, 1.5fr) auto; align-items: center; gap: 10px; font-size: 11px; }
     .bar-name { overflow: hidden; color: #475569; text-overflow: ellipsis; white-space: nowrap; }
@@ -133,6 +178,72 @@
     .message.error { color: #991b1b; background: #fef2f2; border-color: #fee2e2; }
     .empty { color: var(--muted); font-size: 13px; }
     .loading { opacity: .62; pointer-events: none; }
+    body[data-theme="dark"] aside,
+    body[data-theme="midnight"] aside {
+      background: rgba(17, 24, 39, .92);
+    }
+    body[data-theme="midnight"] aside { background: rgba(9, 14, 26, .94); }
+    body[data-theme="dark"] .card,
+    body[data-theme="dark"] .panel,
+    body[data-theme="midnight"] .card,
+    body[data-theme="midnight"] .panel {
+      background: linear-gradient(145deg, var(--surface), var(--surface-raised));
+      box-shadow: 0 12px 35px rgba(0, 0, 0, .22);
+    }
+    body[data-theme="dark"] .nav-button,
+    body[data-theme="midnight"] .nav-button,
+    body[data-theme="dark"] .filter-heading > span,
+    body[data-theme="midnight"] .filter-heading > span,
+    body[data-theme="dark"] .filter-option,
+    body[data-theme="midnight"] .filter-option,
+    body[data-theme="dark"] .bar-name,
+    body[data-theme="midnight"] .bar-name,
+    body[data-theme="dark"] .bar-value,
+    body[data-theme="midnight"] .bar-value,
+    body[data-theme="dark"] .legend-row,
+    body[data-theme="midnight"] .legend-row,
+    body[data-theme="dark"] td,
+    body[data-theme="midnight"] td {
+      color: var(--text);
+    }
+    body[data-theme="dark"] .nav-button:hover,
+    body[data-theme="midnight"] .nav-button:hover { background: var(--surface-raised); }
+    body[data-theme="dark"] .filter-option,
+    body[data-theme="midnight"] .filter-option { background: var(--surface); border-color: var(--line); }
+    body[data-theme="dark"] .bar-track,
+    body[data-theme="midnight"] .bar-track { background: #334155; }
+    body[data-theme="dark"] .table-wrap,
+    body[data-theme="midnight"] .table-wrap { border-color: var(--line); }
+    body[data-theme="dark"] th,
+    body[data-theme="midnight"] th { color: #aebbd0; background: #1c2940; }
+    body[data-theme="dark"] th,
+    body[data-theme="midnight"] th,
+    body[data-theme="dark"] td,
+    body[data-theme="midnight"] td { border-bottom-color: var(--line); }
+    body[data-theme="dark"] .table-wrap::-webkit-scrollbar-track,
+    body[data-theme="midnight"] .table-wrap::-webkit-scrollbar-track { background: var(--surface); }
+    body[data-theme="dark"] .table-wrap::-webkit-scrollbar-thumb,
+    body[data-theme="midnight"] .table-wrap::-webkit-scrollbar-thumb { background: #52657f; border-color: var(--surface); }
+    body[data-theme="dark"] .card-label,
+    body[data-theme="midnight"] .card-label,
+    body[data-theme="dark"] .eyebrow,
+    body[data-theme="midnight"] .eyebrow,
+    body[data-theme="dark"] #row-count,
+    body[data-theme="midnight"] #row-count { color: var(--muted); }
+    body[data-theme="dark"] .card-value,
+    body[data-theme="midnight"] .card-value,
+    body[data-theme="dark"] .panel h2,
+    body[data-theme="midnight"] .panel h2,
+    body[data-theme="dark"] .page-title,
+    body[data-theme="midnight"] .page-title,
+    body[data-theme="dark"] .legend-value,
+    body[data-theme="midnight"] .legend-value,
+    body[data-theme="dark"] td.num,
+    body[data-theme="midnight"] td.num { color: var(--ink); }
+    body[data-theme="dark"] .chart svg text,
+    body[data-theme="midnight"] .chart svg text { fill: var(--muted); }
+    body[data-theme="dark"] .chart svg line,
+    body[data-theme="midnight"] .chart svg line { stroke: #334155; }
     @keyframes pulse { 50% { opacity: .5; box-shadow: 0 0 4px rgba(15, 159, 154, .25); } }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
@@ -150,6 +261,7 @@
       header { align-items: flex-start; flex-direction: column; gap: 14px; }
       .source { align-self: flex-start; }
       .filters, .charts { grid-template-columns: 1fr; }
+      .chart-layout { grid-template-columns: 1fr; }
       .wide { grid-column: auto; }
       .table-head { align-items: flex-start; flex-direction: column; }
       .bar-row { grid-template-columns: minmax(68px, .75fr) minmax(50px, 1fr) auto; gap: 8px; }
@@ -161,6 +273,21 @@
     <aside>
       <h2 class="brand">📊 SUPERSTORE</h2>
       <p class="tagline">Sales Intelligence Platform</p>
+      <div class="theme-control">
+        <label for="theme-select">Appearance</label>
+        <select class="theme-select" id="theme-select">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="midnight">Midnight</option>
+        </select>
+      </div>
+      <nav class="nav" aria-label="Dashboard pages">
+        <button class="nav-button active" type="button" data-page="overview"><span class="nav-icon">◫</span>Overview</button>
+        <button class="nav-button" type="button" data-page="sales"><span class="nav-icon">↗</span>Sales Analysis</button>
+        <button class="nav-button" type="button" data-page="regional"><span class="nav-icon">◎</span>Regional Analysis</button>
+        <button class="nav-button" type="button" data-page="products"><span class="nav-icon">▦</span>Product Analysis</button>
+        <button class="nav-button" type="button" data-page="profit"><span class="nav-icon">◈</span>Profit Analysis</button>
+      </nav>
       <div class="filters">
         <div class="filter">
           <div class="filter-heading"><span>Region</span><div class="filter-actions"><button class="filter-action" type="button" data-select-all="region">All</button><button class="filter-action" type="button" data-select-none="region">Clear</button></div></div>
@@ -192,14 +319,43 @@
         <article class="card"><div class="card-top"><div class="card-label">Total Orders</div><span class="card-icon" aria-hidden="true">⌁</span></div><div class="card-value" id="orders">—</div></article>
         <article class="card"><div class="card-top"><div class="card-label">Average Sale</div><span class="card-icon" aria-hidden="true">◎</span></div><div class="card-value" id="average">—</div></article>
       </section>
-      <section class="charts">
-        <article class="panel wide"><h2>Monthly Sales Trend</h2><div class="chart" id="monthly"></div></article>
-        <article class="panel"><h2>Monthly Profit Trend</h2><div class="chart" id="monthly-profit"></div></article>
-        <article class="panel"><h2>Year-over-Year Sales</h2><div class="chart bar-list" id="yearly-sales"></div></article>
-        <article class="panel"><h2>Sales by Region</h2><div class="chart bar-list" id="regional"></div></article>
-        <article class="panel"><h2>Sales by Category</h2><div class="chart bar-list" id="categories-chart"></div></article>
-        <article class="panel"><h2>Profit by Region</h2><div class="chart bar-list" id="regional-profit"></div></article>
-        <article class="panel wide"><h2>Top 10 Products</h2><div class="chart bar-list" id="products"></div></article>
+      <section class="page active" data-page="overview">
+        <h2 class="page-title">Executive Overview</h2>
+        <div class="charts">
+          <article class="panel wide"><h2>Monthly Sales Trend</h2><div class="chart" id="monthly"></div></article>
+          <article class="panel"><h2>Sales by Region</h2><div class="chart bar-list" id="regional"></div></article>
+          <article class="panel"><h2>Sales Share by Category</h2><div class="chart chart-layout" id="categories-donut"></div></article>
+        </div>
+      </section>
+      <section class="page" data-page="sales">
+        <h2 class="page-title">Sales Analysis</h2>
+        <div class="charts">
+          <article class="panel wide"><h2>Monthly Sales Trend</h2><div class="chart" id="monthly-sales-page"></div></article>
+          <article class="panel"><h2>Year-over-Year Sales</h2><div class="chart bar-list" id="yearly-sales"></div></article>
+          <article class="panel"><h2>Sales by Category</h2><div class="chart bar-list" id="categories-sales-page"></div></article>
+        </div>
+      </section>
+      <section class="page" data-page="regional">
+        <h2 class="page-title">Regional Analysis</h2>
+        <div class="charts">
+          <article class="panel wide"><h2>Sales by Region</h2><div class="chart bar-list" id="regional-page"></div></article>
+          <article class="panel"><h2>Profit by Region</h2><div class="chart bar-list" id="regional-profit-page"></div></article>
+          <article class="panel"><h2>Regional Sales vs Profit</h2><div class="chart" id="regional-sales-profit-page"></div></article>
+        </div>
+      </section>
+      <section class="page" data-page="products">
+        <h2 class="page-title">Product Analysis</h2>
+        <div class="charts">
+          <article class="panel wide"><h2>Top 10 Products</h2><div class="chart bar-list" id="products"></div></article>
+          <article class="panel wide"><h2>Category Sales and Profit</h2><div class="chart bar-list" id="categories-profit-page"></div></article>
+        </div>
+      </section>
+      <section class="page" data-page="profit">
+        <h2 class="page-title">Profit Analysis</h2>
+        <div class="charts">
+          <article class="panel wide"><h2>Monthly Profit Trend</h2><div class="chart" id="monthly-profit"></div></article>
+          <article class="panel wide"><h2>Profit by Region</h2><div class="chart bar-list" id="regional-profit"></div></article>
+        </div>
       </section>
       <section class="panel table-panel">
         <div class="table-head"><h2>Detailed Sales Data <span id="row-count"></span></h2><button class="download" id="download" type="button">Download filtered CSV</button></div>
@@ -217,6 +373,18 @@
     };
     const message = document.getElementById("message");
     let initialized = false;
+
+    function applyTheme(theme) {
+      document.body.dataset.theme = theme;
+      document.getElementById("theme-select").value = theme;
+      localStorage.setItem("dashboard-theme", theme);
+    }
+
+    const savedTheme = localStorage.getItem("dashboard-theme") || "light";
+    applyTheme(savedTheme);
+    document.getElementById("theme-select").addEventListener("change", (event) => {
+      applyTheme(event.target.value);
+    });
 
     function setOptions(container, filterName, values) {
       container.replaceChildren(...values.map((value) => {
@@ -276,6 +444,202 @@
         item.append(name, track, amount);
         container.append(item);
       }
+    }
+
+    function renderColumnChart(containerId, rows, valueKey, color, description) {
+      const container = document.getElementById(containerId);
+      container.replaceChildren();
+      if (!rows.length) {
+        container.textContent = "No data for these filters.";
+        container.classList.add("empty");
+        return;
+      }
+      container.classList.remove("empty");
+      const width = 900, height = 220;
+      const pad = { top: 20, right: 12, bottom: 42, left: 58 };
+      const innerWidth = width - pad.left - pad.right;
+      const innerHeight = height - pad.top - pad.bottom;
+      const values = rows.map((row) => row[valueKey]);
+      const max = Math.max(1, ...values);
+      const slot = innerWidth / rows.length;
+      const barWidth = Math.min(28, slot * .58);
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", description);
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + i * innerHeight / 4;
+        const line = document.createElementNS(svg.namespaceURI, "line");
+        line.setAttribute("x1", pad.left);
+        line.setAttribute("x2", width - pad.right);
+        line.setAttribute("y1", y);
+        line.setAttribute("y2", y);
+        line.setAttribute("stroke", "#dce5ef");
+        svg.append(line);
+      }
+      rows.forEach((row, index) => {
+        const barHeight = row[valueKey] / max * innerHeight;
+        const x = pad.left + index * slot + (slot - barWidth) / 2;
+        const y = pad.top + innerHeight - barHeight;
+        const rect = document.createElementNS(svg.namespaceURI, "rect");
+        rect.setAttribute("x", x);
+        rect.setAttribute("y", y);
+        rect.setAttribute("width", barWidth);
+        rect.setAttribute("height", barHeight);
+        rect.setAttribute("rx", "4");
+        rect.setAttribute("fill", color);
+        rect.setAttribute("opacity", ".88");
+        const title = document.createElementNS(svg.namespaceURI, "title");
+        title.textContent = `${row.month}: ${money.format(row[valueKey])}`;
+        rect.append(title);
+        svg.append(rect);
+        if (rows.length <= 12 || index % Math.ceil(rows.length / 12) === 0) {
+          const text = document.createElementNS(svg.namespaceURI, "text");
+          text.setAttribute("x", x + barWidth / 2);
+          text.setAttribute("y", height - 14);
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("fill", "#64748b");
+          text.setAttribute("font-size", "10");
+          text.textContent = row.month;
+          svg.append(text);
+        }
+      });
+      container.append(svg);
+    }
+
+    function renderDonut(containerId, rows, valueKey = "sales") {
+      const container = document.getElementById(containerId);
+      container.replaceChildren();
+      if (!rows.length) {
+        container.textContent = "No data for these filters.";
+        container.classList.add("empty");
+        return;
+      }
+      container.classList.remove("empty");
+      const total = rows.reduce((sum, row) => sum + Math.max(0, row[valueKey]), 0);
+      const colors = ["#2563eb", "#0f9f9a", "#7c3aed", "#f59e0b", "#ef6481", "#38bdf8"];
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.classList.add("donut-svg");
+      svg.setAttribute("viewBox", "0 0 220 220");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Sales distribution by category");
+      let start = -90;
+      rows.forEach((row, index) => {
+        const value = Math.max(0, row[valueKey]);
+        const angle = total ? value / total * 360 : 0;
+        const end = start + angle;
+        const radius = 82, innerRadius = 52;
+        const center = 110;
+        const polar = (r, degrees) => {
+          const radians = degrees * Math.PI / 180;
+          return [center + r * Math.cos(radians), center + r * Math.sin(radians)];
+        };
+        const [x1, y1] = polar(radius, start);
+        const [x2, y2] = polar(radius, end);
+        const [x3, y3] = polar(innerRadius, end);
+        const [x4, y4] = polar(innerRadius, start);
+        const large = angle > 180 ? 1 : 0;
+        const path = document.createElementNS(svg.namespaceURI, "path");
+        path.setAttribute("d", `M ${x1} ${y1} A ${radius} ${radius} 0 ${large} 1 ${x2} ${y2} L ${x3} ${y3} A ${innerRadius} ${innerRadius} 0 ${large} 0 ${x4} ${y4} Z`);
+        path.setAttribute("fill", colors[index % colors.length]);
+        const title = document.createElementNS(svg.namespaceURI, "title");
+        title.textContent = `${row.name}: ${money.format(value)} (${total ? (value / total * 100).toFixed(1) : 0}%)`;
+        path.append(title);
+        svg.append(path);
+        start = end;
+      });
+      const label = document.createElementNS(svg.namespaceURI, "text");
+      label.setAttribute("x", "110");
+      label.setAttribute("y", "106");
+      label.setAttribute("text-anchor", "middle");
+      label.setAttribute("fill", "#64748b");
+      label.setAttribute("font-size", "11");
+      label.textContent = "TOTAL SALES";
+      const totalLabel = document.createElementNS(svg.namespaceURI, "text");
+      totalLabel.setAttribute("x", "110");
+      totalLabel.setAttribute("y", "124");
+      totalLabel.setAttribute("text-anchor", "middle");
+      totalLabel.setAttribute("fill", "#173b70");
+      totalLabel.setAttribute("font-size", "15");
+      totalLabel.setAttribute("font-weight", "700");
+      totalLabel.textContent = money.format(total).replace(".00", "");
+      svg.append(label, totalLabel);
+      const legend = document.createElement("div");
+      legend.className = "chart-legend";
+      rows.forEach((row, index) => {
+        const item = document.createElement("div");
+        item.className = "legend-row";
+        const dot = document.createElement("span");
+        dot.className = "legend-dot";
+        dot.style.background = colors[index % colors.length];
+        const name = document.createElement("span");
+        name.textContent = row.name;
+        const value = document.createElement("span");
+        value.className = "legend-value";
+        value.textContent = money.format(row[valueKey]);
+        item.append(dot, name, value);
+        legend.append(item);
+      });
+      container.append(svg, legend);
+    }
+
+    function renderGroupedBars(containerId, rows) {
+      const container = document.getElementById(containerId);
+      container.replaceChildren();
+      if (!rows.length) {
+        container.textContent = "No data for these filters.";
+        container.classList.add("empty");
+        return;
+      }
+      container.classList.remove("empty");
+      const width = 900, height = 220;
+      const pad = { top: 16, right: 12, bottom: 40, left: 58 };
+      const innerWidth = width - pad.left - pad.right;
+      const innerHeight = height - pad.top - pad.bottom;
+      const max = Math.max(1, ...rows.flatMap((row) => [Math.abs(row.sales), Math.abs(row.profit)]));
+      const slot = innerWidth / rows.length;
+      const barWidth = Math.min(42, slot * .32);
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Regional sales and profit grouped bar chart");
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + i * innerHeight / 4;
+        const line = document.createElementNS(svg.namespaceURI, "line");
+        line.setAttribute("x1", pad.left);
+        line.setAttribute("x2", width - pad.right);
+        line.setAttribute("y1", y);
+        line.setAttribute("y2", y);
+        line.setAttribute("stroke", "#dce5ef");
+        svg.append(line);
+      }
+      rows.forEach((row, index) => {
+        const groupX = pad.left + index * slot + slot / 2;
+        [["sales", "#2563eb"], ["profit", "#0f9f9a"]].forEach(([key, color], seriesIndex) => {
+          const barHeight = Math.abs(row[key]) / max * innerHeight;
+          const x = groupX - barWidth - 3 + seriesIndex * (barWidth + 6);
+          const rect = document.createElementNS(svg.namespaceURI, "rect");
+          rect.setAttribute("x", x);
+          rect.setAttribute("y", pad.top + innerHeight - barHeight);
+          rect.setAttribute("width", barWidth);
+          rect.setAttribute("height", barHeight);
+          rect.setAttribute("rx", "4");
+          rect.setAttribute("fill", color);
+          const title = document.createElementNS(svg.namespaceURI, "title");
+          title.textContent = `${row.name} ${key}: ${money.format(row[key])}`;
+          rect.append(title);
+          svg.append(rect);
+        });
+        const text = document.createElementNS(svg.namespaceURI, "text");
+        text.setAttribute("x", groupX);
+        text.setAttribute("y", height - 12);
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("fill", "#64748b");
+        text.setAttribute("font-size", "11");
+        text.textContent = row.name;
+        svg.append(text);
+      });
+      container.append(svg);
     }
 
     function renderLine(containerId, rows, valueKey, color, description) {
@@ -380,14 +744,20 @@
         document.getElementById("profit").textContent = money.format(data.summary.profit);
         document.getElementById("orders").textContent = number.format(data.summary.orders);
         document.getElementById("average").textContent = money.format(data.summary.average_sale);
-        renderLine("monthly", data.monthly, "sales", "#2563eb", "Monthly sales trend");
-        renderLine("monthly-profit", data.monthly, "profit", "#0f9f9a", "Monthly profit trend");
+        renderColumnChart("monthly", data.monthly, "sales", "#2563eb", "Monthly sales column chart");
+        renderColumnChart("monthly-profit", data.monthly, "profit", "#0f9f9a", "Monthly profit column chart");
+        renderColumnChart("monthly-sales-page", data.monthly, "sales", "#2563eb", "Monthly sales column chart");
         renderBars(document.getElementById("yearly-sales"), data.yearly.map((row) => ({
           name: row.year,
           sales: row.sales
         })));
         renderBars(document.getElementById("regional"), data.regional);
-        renderBars(document.getElementById("categories-chart"), data.categories);
+        renderDonut("categories-donut", data.categories);
+        renderBars(document.getElementById("categories-sales-page"), data.categories);
+        renderBars(document.getElementById("regional-page"), data.regional);
+        renderBars(document.getElementById("regional-profit-page"), data.regional, "profit");
+        renderGroupedBars("regional-sales-profit-page", data.regional);
+        renderGroupedBars("categories-profit-page", data.categories);
         renderBars(document.getElementById("regional-profit"), data.regional, "profit");
         renderBars(document.getElementById("products"), data.products);
         renderTable(data.rows, data.summary.records);
@@ -404,6 +774,17 @@
     }
 
     for (const container of Object.values(controls)) container.addEventListener("change", refresh);
+    document.querySelectorAll("[data-page]").forEach((button) => {
+      if (!button.classList.contains("nav-button")) return;
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".nav-button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelectorAll(".page").forEach((page) => {
+          page.classList.toggle("active", page.dataset.page === button.dataset.page);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
     document.querySelectorAll("[data-select-all]").forEach((button) => {
       button.addEventListener("click", () => {
         controls[button.dataset.selectAll].querySelectorAll('input[type="checkbox"]').forEach((input) => {
